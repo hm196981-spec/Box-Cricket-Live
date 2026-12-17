@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Box Cricket Live Score</title>
+<style>
+body{font-family:Arial;background:#101827;color:white;margin:0;padding:15px}
+h1{text-align:center;color:#39e58c}
+.card{background:#202d40;padding:18px;border-radius:14px;margin:12px 0}
+input{padding:12px;width:90%;margin:6px 0;border:0;border-radius:7px}
+button{padding:13px;margin:4px;border:0;border-radius:8px;background:#39e58c;font-weight:bold}
+.score{text-align:center;font-size:42px;font-weight:bold}
+table{width:100%;text-align:center;border-collapse:collapse}
+td,th{padding:9px;border-bottom:1px solid #536174}
+</style>
+</head>
+<body>
+<h1>🏏 BOX CRICKET</h1>
+<div class="card">
+<h3>Match Setup</h3>
+<input id="team" placeholder="Team Name">
+<input id="player" placeholder="Player Name">
+<button onclick="addPlayer()">Add Player</button>
+<div id="players"></div>
+</div>
+<div class="card">
+<h2 id="teamTitle">Live Score</h2>
+<div class="score"><span id="runs">0</span>/<span id="wickets">0</span></div>
+<p style="text-align:center">Overs: <span id="overs">0.0</span> / 8</p>
+<div style="text-align:center">
+<button onclick="ball(0)">0</button>
+<button onclick="ball(1)">1</button>
+<button onclick="ball(2)">2</button>
+<button onclick="ball(3)">3</button>
+<button onclick="ball(4)">4</button>
+<button onclick="ball(6)">6</button>
+<button onclick="ball('W')">Wicket</button>
+</div>
+</div>
+<div class="card">
+<h3>Player Scorecard</h3>
+<table>
+<thead><tr><th>Player</th><th>Runs</th><th>Balls</th><th>SR</th></tr></thead>
+<tbody id="scorecard"></tbody>
+</table>
+</div>
+<script>
+let players=[],runs=0,wickets=0,balls=0;
+function addPlayer(){
+let name=document.getElementById('player').value.trim();
+if(!name)return;
+players.push({name,runs:0,balls:0});
+document.getElementById('player').value='';
+document.getElementById('players').innerText=players.map(p=>p.name).join(', ');
+render();
+}
+function ball(value){
+if(balls>=48||wickets>=8)return;
+let p=players[0];
+if(!p){alert('Add a player first');return;}
+balls++;
+p.balls++;
+if(value==='W'){wickets++;}
+else{runs+=value;p.runs+=value;}
+document.getElementById('runs').innerText=runs;
+document.getElementById('wickets').innerText=wickets;
+document.getElementById('overs').innerText=Math.floor(balls/6)+'.'+(balls%6);
+render();
+}
+function render(){
+document.getElementById('scorecard').innerHTML=players.map(p=>
+`<tr><td>${p.name}</td><td>${p.runs}</td><td>${p.balls}</td><td>${p.balls?(p.runs*100/p.balls).toFixed(2):'0.00'}</td></tr>`
+).join('');
+}
+document.getElementById('team').addEventListener('input',e=>{
+document.getElementById('teamTitle').innerText=e.target.value||'Live Score';
+});
+</script>
+</body>
+</html>
