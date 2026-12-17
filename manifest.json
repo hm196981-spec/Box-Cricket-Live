@@ -9,4 +9,12 @@
   "orientation": "portrait",
   "background_color": "#0b132b",
   "theme_color": "#d4af37"
-}
+,
+"icons": [
+  {
+    "src": "/Box-Cricket-Live/icon.svg",
+    "sizes": "any",
+    "type": "image/svg+xml",
+    "purpose": "any"
+  }
+]}
