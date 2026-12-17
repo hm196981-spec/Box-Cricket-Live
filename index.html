@@ -3,238 +3,162 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b132b">
 <title>Box Cricket Live</title>
 <link rel="manifest" href="/Box-Cricket-Live/manifest.json">
+<meta name="theme-color" content="#0b132b">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101522;color:white;font-family:Arial}
-header{text-align:center;padding:20px;background:#202d45;border-bottom:3px solid #d4af37}
-h1{color:#f5c84c;margin:0}
-main{max-width:600px;margin:auto;padding:14px}
-.card{background:#1c2639;border:1px solid #35425a;border-radius:14px;padding:15px;margin-bottom:14px}
-h2{font-size:17px;color:#f5c84c}
-input,select,textarea{width:100%;padding:12px;border-radius:8px;background:#101522;color:white;border:1px solid #536078;margin:6px 0 12px}
-label{font-size:13px;color:#ccd3df}
-button{border:0;border-radius:9px;padding:14px;font-weight:bold;cursor:pointer}
-.primary{background:#e6b83f;color:#171717;width:100%}
-.score{text-align:center;padding:22px}
-.score strong{font-size:44px;color:#f5c84c}
-.score small{display:block;margin-top:8px}
+body{margin:0;background:#0b132b;color:white;font-family:Arial,sans-serif;padding:16px}
+h1{text-align:center;color:#d4af37;margin:8px}
+.card{background:#172442;padding:15px;border-radius:14px;margin:14px 0}
+input,select{width:100%;padding:12px;margin:6px 0;border:0;border-radius:8px;font-size:16px}
+button{padding:13px 8px;border:0;border-radius:9px;font-weight:bold;font-size:16px;background:#d4af37;color:#101a30}
+.score{text-align:center;font-size:38px;font-weight:bold;color:#d4af37}
+.small{text-align:center;color:#ccc}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.run{background:#303d55;color:white}
-.special{background:#e6b83f;color:#171717}
-.wicket{background:#c83d4d;color:white}
-.extra{background:#287d69;color:white}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:9px 4px;border-bottom:1px solid #39445a;text-align:center}
-th{color:#f5c84c}
-.note{font-size:12px;color:#b9c3d4}
+.grid button{min-height:52px}
+h2{color:#d4af37;margin:5px 0 12px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:9px;text-align:center;border-bottom:1px solid #40506b}
+.actions{display:flex;gap:10px}
+.actions button{flex:1}
 </style>
 </head>
 <body>
-<header>
+
 <h1>🏏 BOX CRICKET LIVE</h1>
-<p>LIVE SCORE • MATCH CENTER</p>
-</header>
-<main>
 
-<section class="card">
-<h2>⚙️ MATCH SETUP</h2>
-<label>Team 1 Name</label>
-<input id="team1" value="TEAM A">
-<label>Team 2 Name</label>
-<input id="team2" value="TEAM B">
-<label>Team 1 Players (8 names, comma separated)</label>
-<textarea id="p1" rows="2">Player 1, Player 2, Player 3, Player 4, Player 5, Player 6, Player 7, Player 8</textarea>
-<label>Team 2 Players (8 names, comma separated)</label>
-<textarea id="p2" rows="2">Player 1, Player 2, Player 3, Player 4, Player 5, Player 6, Player 7, Player 8</textarea>
-<label>Batting Team</label>
-<select id="batTeam">
-<option value="1">Team 1</option>
-<option value="2">Team 2</option>
-</select>
-<button class="primary" onclick="startMatch()">START MATCH</button>
-</section>
-
-<section class="card score">
-<div id="batName">TEAM A</div>
-<strong id="score">0/0</strong>
-<small id="over">Overs: 0.0 / 8</small>
-<small id="extraText">Extras: 0</small>
-</section>
-
-<section class="card">
-<h2>🏏 BATSMAN SELECTION</h2>
-<label>Striker</label>
-<select id="striker"></select>
-<label>Non-Striker</label>
-<select id="nonStriker"></select>
-<label>Bowler Name</label>
-<input id="bowler" placeholder="Bowler name">
-</section>
-
-<section class="card">
-<h2>🎯 SCORING</h2>
-<div class="grid">
-<button class="run" onclick="add(0)">DOT •</button>
-<button class="run" onclick="add(1)">1 RUN</button>
-<button class="run" onclick="add(2)">2 RUNS</button>
-<button class="run special" onclick="add(4)">4 FOUR</button>
-<button class="run special" onclick="add(6)">6 SIX</button>
-<button class="run wicket" onclick="wicket()">WICKET</button>
-<button class="run extra" onclick="extra('Wide')">WIDE +1</button>
-<button class="run extra" onclick="extra('No Ball')">NO BALL +1</button>
-<button class="run extra" onclick="extra('Bye')">BYE +1</button>
-<button class="run extra" onclick="extra('Leg Bye')">LEG BYE +1</button>
-<button class="run" onclick="undo()">UNDO</button>
-<button class="run" onclick="resetMatch()">RESET</button>
+<div class="card">
+<h2>Match Setup</h2>
+<input id="team1" placeholder="Team A Name" value="TEAM A">
+<input id="team2" placeholder="Team B Name" value="TEAM B">
+<button onclick="startMatch()">START MATCH</button>
 </div>
-<p class="note">8 overs • 8 players • Soft tennis ball</p>
-<div id="status" class="note">Start match first.</div>
-</section>
 
-<section class="card">
-<h2>📊 PLAYER SCORECARD</h2>
+<div class="card">
+<div class="small" id="batting">TEAM A</div>
+<div class="score" id="score">0/0</div>
+<div class="small" id="overs">0.0 / 8 Overs</div>
+<div class="small" id="target"></div>
+</div>
+
+<div class="card">
+<h2>Players</h2>
+<input id="p1" placeholder="Striker Name" value="Player 1">
+<input id="p2" placeholder="Non-Striker Name" value="Player 2">
+<input id="bowler" placeholder="Bowler Name" value="Bowler 1">
+<div class="small" id="players">Batting: Player 1 & Player 2</div>
+</div>
+
+<div class="card">
+<h2>Live Scoring</h2>
+<div class="grid">
+<button onclick="add(0)">DOT</button>
+<button onclick="add(1)">1 RUN</button>
+<button onclick="add(2)">2 RUN</button>
+<button onclick="add(3)">3 RUN</button>
+<button onclick="add(4)">4 RUN</button>
+<button onclick="add(6)">6 RUN</button>
+<button onclick="extra('WIDE')">WIDE</button>
+<button onclick="extra('NO BALL')">NO BALL</button>
+<button onclick="extra('BYE')">BYE</button>
+<button onclick="extra('LEG BYE')">LEG BYE</button>
+<button onclick="wicket()">WICKET</button>
+<button onclick="undo()">UNDO</button>
+</div>
+</div>
+
+<div class="card">
+<h2>Scorecard</h2>
 <table>
-<thead><tr><th>PLAYER</th><th>RUNS</th><th>BALLS</th><th>SR</th></tr></thead>
-<tbody id="batters"></tbody>
+<thead><tr><th>Batter</th><th>Runs</th><th>Balls</th><th>SR</th></tr></thead>
+<tbody id="cardbody"></tbody>
 </table>
-</section>
+</div>
 
-<section class="card">
-<h2>🏆 MATCH RESULT</h2>
-<div id="result">Match in progress</div>
-</section>
-</main>
+<div class="card">
+<h2>Match Controls</h2>
+<div class="actions">
+<button onclick="changeStrike()">CHANGE STRIKE</button>
+<button onclick="resetMatch()">RESET</button>
+</div>
+<p class="small" id="result"></p>
+</div>
 
 <script>
-let players=[],score=0,wickets=0,balls=0,extras=0;
-let striker=0,nonStriker=1,started=false,history=[];
-
-const $=id=>document.getElementById(id);
-
-function startMatch(){
- const team=$('batTeam').value;
- const names=(team==='1' ? $('p1').value : $('p2').value)
- .split(',').map(x=>x.trim()).filter(Boolean);
- if(names.length<2){alert('Enter at least 2 players');return}
- players=names.map(name=>({name,runs:0,balls:0,out:false}));
- score=0;wickets=0;balls=0;extras=0;
- striker=0;nonStriker=1;history=[];started=true;
- $('batName').textContent=team==='1' ? $('team1').value : $('team2').value;
- $('striker').innerHTML='';
- $('nonStriker').innerHTML='';
- players.forEach((p,i)=>{
-  $('striker').add(new Option(p.name,i));
-  $('nonStriker').add(new Option(p.name,i));
- });
- $('striker').value=0;$('nonStriker').value=1;
- $('status').textContent='Match started!';
- update();
-}
+let total=0,wickets=0,balls=0,extras=0;
+let striker={name:"Player 1",runs:0,balls:0};
+let nonStriker={name:"Player 2",runs:0,balls:0};
+let history=[];
+let teamA="TEAM A",teamB="TEAM B",innings=1,target=0;
 
 function save(){
- history.push(JSON.stringify({players,score,wickets,balls,extras,striker,nonStriker}));
+ history.push(JSON.stringify({total,wickets,balls,extras,striker,nonStriker,innings,target}));
  if(history.length>50)history.shift();
 }
-
-function selections(){
- striker=Number($('striker').value);
- nonStriker=Number($('nonStriker').value);
- if(striker===nonStriker){alert('Select two different batsmen');return false}
- return true;
+function startMatch(){
+ teamA=document.getElementById("team1").value||"TEAM A";
+ teamB=document.getElementById("team2").value||"TEAM B";
+ striker.name=document.getElementById("p1").value||"Player 1";
+ nonStriker.name=document.getElementById("p2").value||"Player 2";
+ document.getElementById("batting").innerText=teamA;
+ update();
 }
-
-function rotate(){
+function add(r){
+ if(balls>=48||wickets>=7)return;
+ save();
+ total+=r;striker.runs+=r;striker.balls++;balls++;
+ if(r%2===1)swap();
+ if(balls%6===0)swap();
+ update();
+}
+function extra(type){
+ if(balls>=48)return;
+ save();
+ if(type==="WIDE"||type==="NO BALL"){total++;extras++;}
+ else{total++;extras++;balls++;striker.balls++;}
+ update();
+}
+function wicket(){
+ if(balls>=48||wickets>=7)return;
+ save();wickets++;balls++;
+ striker.balls++;
+ striker={name:prompt("Next batter name?")||"New Player",runs:0,balls:0};
+ update();
+}
+function swap(){
  let t=striker;striker=nonStriker;nonStriker=t;
 }
-
-function add(r){
- if(!started || balls>=48 || wickets>=players.length-1)return;
- if(!selections())return;
- save();
- players[striker].runs+=r;
- players[striker].balls++;
- score+=r;balls++;
- if(r%2===1)rotate();
- if(balls%6===0)rotate();
- update();
-}
-
-function extra(type){
- if(!started || balls>=48 || wickets>=players.length-1)return;
- if(!selections())return;
- save();
- score++;extras++;
- if(type==='Wide' || type==='No Ball'){
-  $('status').textContent=type+' +1 extra. Ball not counted.';
- }else{
-  balls++;
-  if(balls%6===0)rotate();
-  $('status').textContent=type+' +1 extra.';
- }
- update();
-}
-
-function wicket(){
- if(!started || balls>=48 || wickets>=players.length-1)return;
- if(!selections())return;
- save();
- players[striker].balls++;
- players[striker].out=true;
- wickets++;balls++;
- let next=players.findIndex((p,i)=>!p.out && i!==striker && i!==nonStriker);
- if(next!==-1){
-  $('striker').value=next;
-  striker=next;
- }
- if(balls%6===0)rotate();
- $('status').textContent='Wicket! Select the next batsman if needed.';
- update();
-}
-
+function changeStrike(){swap();update();}
 function undo(){
  if(!history.length)return;
  let s=JSON.parse(history.pop());
- players=s.players;score=s.score;wickets=s.wickets;
- balls=s.balls;extras=s.extras;
+ total=s.total;wickets=s.wickets;balls=s.balls;extras=s.extras;
  striker=s.striker;nonStriker=s.nonStriker;
- update();
- $('status').textContent='Last action undone.';
+ innings=s.innings;target=s.target;update();
 }
-
 function resetMatch(){
- if(!confirm('Reset this match?'))return;
- started=false;players=[];score=0;wickets=0;balls=0;extras=0;history=[];
- $('score').textContent='0/0';
- $('over').textContent='Overs: 0.0 / 8';
- $('extraText').textContent='Extras: 0';
- $('batters').innerHTML='';
- $('result').textContent='Match in progress';
- $('status').textContent='Start match first.';
+ if(!confirm("Reset complete match?"))return;
+ total=0;wickets=0;balls=0;extras=0;history=[];
+ innings=1;target=0;
+ striker={name:document.getElementById("p1").value||"Player 1",runs:0,balls:0};
+ nonStriker={name:document.getElementById("p2").value||"Player 2",runs:0,balls:0};
+ update();
 }
-
 function update(){
- $('score').textContent=score+'/'+wickets;
- $('over').textContent='Overs: '+Math.floor(balls/6)+'.'+(balls%6)+' / 8';
- $('extraText').textContent='Extras: '+extras;
- $('striker').value=striker;
- $('nonStriker').value=nonStriker;
- $('batters').innerHTML=players.map((p,i)=>
- `<tr><td>${p.name}${i===striker?' *':''}${p.out?' (OUT)':''}</td><td>${p.runs}</td><td>${p.balls}</td><td>${p.balls?(p.runs*100/p.balls).toFixed(2):'0.00'}</td></tr>`
- ).join('');
- if(balls>=48 || wickets>=players.length-1){
-  $('result').textContent='Innings completed. Total: '+score+'/'+wickets;
- }else{
-  $('result').textContent='Match in progress';
- }
+ document.getElementById("score").innerText=total+"/"+wickets;
+ document.getElementById("overs").innerText=Math.floor(balls/6)+"."+(balls%6)+" / 8 Overs";
+ document.getElementById("players").innerText="Striker: "+striker.name+" | Non-striker: "+nonStriker.name;
+ document.getElementById("cardbody").innerHTML=
+ [striker,nonStriker].map(p=>"<tr><td>"+p.name+"</td><td>"+p.runs+"</td><td>"+p.balls+"</td><td>"+(p.balls?(p.runs*100/p.balls).toFixed(2):"0.00")+"</td></tr>").join("");
+ if(balls>=48||wickets>=7)document.getElementById("result").innerText="Innings completed!";
 }
-if('serviceWorker' in navigator){
- window.addEventListener('load',()=>{
-  navigator.serviceWorker.register('/Box-Cricket-Live/sw.js');
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+ navigator.serviceWorker.register("/Box-Cricket-Live/sw.js");
  });
 }
+update();
 </script>
 </body>
 </html>
