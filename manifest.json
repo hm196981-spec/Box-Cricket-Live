@@ -1,11 +1,12 @@
 {
-  "id": "/Box-Cricket-Live/"
+  "id": "/Box-Cricket-Live/",
   "name": "Box Cricket Live",
   "short_name": "Box Cricket",
   "description": "Live Box Cricket Score and Player Scorecard",
   "start_url": "/Box-Cricket-Live/",
   "scope": "/Box-Cricket-Live/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0b132b",
   "theme_color": "#d4af37"
 }
