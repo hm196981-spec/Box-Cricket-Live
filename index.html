@@ -1,34 +1,33 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="manifest" href="manifest.json">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101522">
+<meta name="theme-color" content="#0b132b">
 <title>Box Cricket Live</title>
+<link rel="manifest" href="/Box-Cricket-Live/manifest.json">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:22px;background:#202d45;border-bottom:3px solid #e6b83f}
+body{margin:0;background:#101522;color:white;font-family:Arial}
+header{text-align:center;padding:20px;background:#202d45;border-bottom:3px solid #d4af37}
 h1{color:#f5c84c;margin:0}
 main{max-width:600px;margin:auto;padding:14px}
 .card{background:#1c2639;border:1px solid #35425a;border-radius:14px;padding:15px;margin-bottom:14px}
-h2{font-size:17px;color:#f5c84c;margin:0 0 13px}
-input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #536078;background:#101522;color:white;margin:5px 0 12px;font-size:15px}
+h2{font-size:17px;color:#f5c84c}
+input,select,textarea{width:100%;padding:12px;border-radius:8px;background:#101522;color:white;border:1px solid #536078;margin:6px 0 12px}
 label{font-size:13px;color:#ccd3df}
-button{border:0;border-radius:9px;padding:14px;font-size:15px;font-weight:bold;cursor:pointer}
+button{border:0;border-radius:9px;padding:14px;font-weight:bold;cursor:pointer}
 .primary{background:#e6b83f;color:#171717;width:100%}
-.score{text-align:center;padding:22px 10px}
+.score{text-align:center;padding:22px}
 .score strong{font-size:44px;color:#f5c84c}
-.score small{display:block;color:#c4ccda;margin-top:8px}
+.score small{display:block;margin-top:8px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .run{background:#303d55;color:white}
 .special{background:#e6b83f;color:#171717}
 .wicket{background:#c83d4d;color:white}
 .extra{background:#287d69;color:white}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:10px 5px;border-bottom:1px solid #39445a;text-align:center}
+th,td{padding:9px 4px;border-bottom:1px solid #39445a;text-align:center}
 th{color:#f5c84c}
 .note{font-size:12px;color:#b9c3d4}
 </style>
@@ -39,7 +38,7 @@ th{color:#f5c84c}
 <p>LIVE SCORE • MATCH CENTER</p>
 </header>
 <main>
-  
+
 <section class="card">
 <h2>⚙️ MATCH SETUP</h2>
 <label>Team 1 Name</label>
@@ -91,7 +90,7 @@ th{color:#f5c84c}
 <button class="run" onclick="undo()">UNDO</button>
 <button class="run" onclick="resetMatch()">RESET</button>
 </div>
-<p class="note">Dot, 1, 2, 4, 6 legal balls. Wide and No Ball are not legal balls.</p>
+<p class="note">8 overs • 8 players • Soft tennis ball</p>
 <div id="status" class="note">Start match first.</div>
 </section>
 
@@ -102,55 +101,140 @@ th{color:#f5c84c}
 <tbody id="batters"></tbody>
 </table>
 </section>
+
 <section class="card">
 <h2>🏆 MATCH RESULT</h2>
 <div id="result">Match in progress</div>
 </section>
 </main>
- `<td>${p.runs}</td><td>${p.balls}</td><td>${p.balls?(p.runs*100/p.balls).toFixed(2):'0.00'}</td></tr>`
- ).join('');
- $('striker').value=striker;
- $('nonStriker').value=nonStriker;
+
+<script>
+let players=[],score=0,wickets=0,balls=0,extras=0;
+let striker=0,nonStriker=1,started=false,history=[];
+
+const $=id=>document.getElementById(id);
+
+function startMatch(){
+ const team=$('batTeam').value;
+ const names=(team==='1' ? $('p1').value : $('p2').value)
+ .split(',').map(x=>x.trim()).filter(Boolean);
+ if(names.length<2){alert('Enter at least 2 players');return}
+ players=names.map(name=>({name,runs:0,balls:0,out:false}));
+ score=0;wickets=0;balls=0;extras=0;
+ striker=0;nonStriker=1;history=[];started=true;
+ $('batName').textContent=team==='1' ? $('team1').value : $('team2').value;
+ $('striker').innerHTML='';
+ $('nonStriker').innerHTML='';
+ players.forEach((p,i)=>{
+  $('striker').add(new Option(p.name,i));
+  $('nonStriker').add(new Option(p.name,i));
+ });
+ $('striker').value=0;$('nonStriker').value=1;
+ $('status').textContent='Match started!';
+ update();
 }
 
-function escapeHtml(s){
- return String(s).replace(/[&<>"']/g,c=>({
- '&':'&amp;','<':'&lt;','>':'&gt;',
- '"':'&quot;',"'":'&#39;'
- })[c]);
+function save(){
+ history.push(JSON.stringify({players,score,wickets,balls,extras,striker,nonStriker}));
+ if(history.length>50)history.shift();
+}
+
+function selections(){
+ striker=Number($('striker').value);
+ nonStriker=Number($('nonStriker').value);
+ if(striker===nonStriker){alert('Select two different batsmen');return false}
+ return true;
+}
+
+function rotate(){
+ let t=striker;striker=nonStriker;nonStriker=t;
+}
+
+function add(r){
+ if(!started || balls>=48 || wickets>=players.length-1)return;
+ if(!selections())return;
+ save();
+ players[striker].runs+=r;
+ players[striker].balls++;
+ score+=r;balls++;
+ if(r%2===1)rotate();
+ if(balls%6===0)rotate();
+ update();
+}
+
+function extra(type){
+ if(!started || balls>=48 || wickets>=players.length-1)return;
+ if(!selections())return;
+ save();
+ score++;extras++;
+ if(type==='Wide' || type==='No Ball'){
+  $('status').textContent=type+' +1 extra. Ball not counted.';
+ }else{
+  balls++;
+  if(balls%6===0)rotate();
+  $('status').textContent=type+' +1 extra.';
+ }
+ update();
+}
+
+function wicket(){
+ if(!started || balls>=48 || wickets>=players.length-1)return;
+ if(!selections())return;
+ save();
+ players[striker].balls++;
+ players[striker].out=true;
+ wickets++;balls++;
+ let next=players.findIndex((p,i)=>!p.out && i!==striker && i!==nonStriker);
+ if(next!==-1){
+  $('striker').value=next;
+  striker=next;
+ }
+ if(balls%6===0)rotate();
+ $('status').textContent='Wicket! Select the next batsman if needed.';
+ update();
 }
 
 function undo(){
  if(!history.length)return;
- let h=JSON.parse(history.pop());
- players=h.players;
- total=h.total;
- wickets=h.wickets;
- balls=h.balls;
- extras=h.extras;
- striker=h.striker;
- nonStriker=h.nonStriker;
- finished=h.finished;
- fillSelects();
+ let s=JSON.parse(history.pop());
+ players=s.players;score=s.score;wickets=s.wickets;
+ balls=s.balls;extras=s.extras;
+ striker=s.striker;nonStriker=s.nonStriker;
  update();
- $('status').textContent='Last action undone';
- $('result').textContent=finished?'Innings completed':'Match in progress';
+ $('status').textContent='Last action undone.';
 }
 
 function resetMatch(){
  if(!confirm('Reset this match?'))return;
- players=[];total=0;wickets=0;balls=0;extras=0;
- history=[];started=false;finished=false;
+ started=false;players=[];score=0;wickets=0;balls=0;extras=0;history=[];
  $('score').textContent='0/0';
  $('over').textContent='Overs: 0.0 / 8';
  $('extraText').textContent='Extras: 0';
  $('batters').innerHTML='';
- $('striker').innerHTML='';
- $('nonStriker').innerHTML='';
- $('status').textContent='Start a new match';
  $('result').textContent='Match in progress';
+ $('status').textContent='Start match first.';
+}
+
+function update(){
+ $('score').textContent=score+'/'+wickets;
+ $('over').textContent='Overs: '+Math.floor(balls/6)+'.'+(balls%6)+' / 8';
+ $('extraText').textContent='Extras: '+extras;
+ $('striker').value=striker;
+ $('nonStriker').value=nonStriker;
+ $('batters').innerHTML=players.map((p,i)=>
+ `<tr><td>${p.name}${i===striker?' *':''}${p.out?' (OUT)':''}</td><td>${p.runs}</td><td>${p.balls}</td><td>${p.balls?(p.runs*100/p.balls).toFixed(2):'0.00'}</td></tr>`
+ ).join('');
+ if(balls>=48 || wickets>=players.length-1){
+  $('result').textContent='Innings completed. Total: '+score+'/'+wickets;
+ }else{
+  $('result').textContent='Match in progress';
+ }
+}
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('/Box-Cricket-Live/sw.js');
+ });
 }
 </script>
 </body>
- </html>
-   
+</html>
